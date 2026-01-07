@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Reflection.Emit;
+using vesselProject.Model;
 
 namespace vesselProject.Data
 {
@@ -28,6 +29,31 @@ namespace vesselProject.Data
                 .WithMany(v => v.VesselAuditLogs)
                 .HasForeignKey(v => v.VesselId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VesselReportModel>(entity =>
+            {
+              
+                entity.ToTable("VesselReports");
+
+                entity.HasKey(e => e.id);
+
+
+                entity.HasIndex(e => new { e.IMO_Number, e.Current_report_closing_time_LT_time })
+                      .IsUnique()
+                      .HasDatabaseName("IX_Unique_Vessel_Report");             
+                entity.Property(e => e.Vessel_Name)
+                      .HasMaxLength(250);
+
+                entity.Property(e => e.Report_Type)
+                      .HasMaxLength(100);
+
+                entity.Property(e => e.CP_Consumption_mt)
+                      .HasColumnType("float");
+
+                entity.Property(e => e.Current_report_closing_time_LT_time)
+                      .IsRequired();
+            });
+
         }
 
 
